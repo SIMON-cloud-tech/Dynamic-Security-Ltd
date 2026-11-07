@@ -1,6 +1,11 @@
 /* ==========================================================
    Footer.css — dark surface, token-based
    Uses dark-surface tokens (--color-on-dark-*, --color-accent-on-dark)
+
+   Changes (small — footer was already solid):
+   - Bigger tap targets for links and the admin icon
+   - Long email wraps safely instead of overflowing
+   - Hover scale only on real mouse devices
    ========================================================== */
 
 .footer {
@@ -24,6 +29,10 @@
   gap: 2.5rem;
   padding-bottom: 2.5rem;
   border-bottom: 1px solid var(--color-line-on-dark);
+}
+
+.footer-top > * {
+  min-width: 0;                    /* lets long text wrap inside its column */
 }
 
 /* ---------- Titles ---------- */
@@ -59,20 +68,27 @@
 }
 
 .footer-links li {
-  margin-bottom: 0.8rem;
+  margin-bottom: 0.2rem;
 }
 
 .footer-links a {
+  display: inline-block;
+  padding: 0.55rem 0;              /* ~44px tap height */
   text-decoration: none;
-  color: inherit;
+  color: var(--color-on-dark-soft);
   font-size: 0.95rem;
   transition: color var(--transition);
 }
 
-.footer-links a:hover,
 .footer-links a:focus-visible {
   color: var(--color-accent-on-dark);
   outline: none;
+}
+
+@media (hover: hover) {
+  .footer-links a:hover {
+    color: var(--color-accent-on-dark);
+  }
 }
 
 /* ---------- Hours / address / contact blocks ---------- */
@@ -91,20 +107,28 @@
 /* ---------- Contact links ---------- */
 .footer-hours p a,
 .footer-location p a {
+  display: inline-block;
+  padding: 0.25rem 0;
   color: var(--color-accent-on-dark);
   text-decoration: none;
   border-bottom: 1px solid transparent;
   transition: color var(--transition), border-color var(--transition);
-  word-break: break-word;
+  overflow-wrap: anywhere;         /* long email never causes sideways scroll */
 }
 
-.footer-hours p a:hover,
-.footer-location p a:hover,
 .footer-hours p a:focus-visible,
 .footer-location p a:focus-visible {
   color: var(--color-accent-on-dark-hover);
   border-bottom-color: var(--color-accent-on-dark-hover);
   outline: none;
+}
+
+@media (hover: hover) {
+  .footer-hours p a:hover,
+  .footer-location p a:hover {
+    color: var(--color-accent-on-dark-hover);
+    border-bottom-color: var(--color-accent-on-dark-hover);
+  }
 }
 
 /* ---------- Bottom section ---------- */
@@ -122,17 +146,24 @@
 /* ---------- Admin icon ---------- */
 .admin-sun-icon {
   display: inline-block;
+  padding: 0.5rem;                 /* bigger tap area */
+  margin: -0.5rem 0;
   text-decoration: none;
   opacity: 0.5;
   font-size: 1.2rem;
   transition: opacity var(--transition), transform var(--transition);
 }
 
-.admin-sun-icon:hover,
 .admin-sun-icon:focus-visible {
   opacity: 1;
-  transform: scale(1.15);
   outline: none;
+}
+
+@media (hover: hover) {
+  .admin-sun-icon:hover {
+    opacity: 1;
+    transform: scale(1.15);
+  }
 }
 
 /* ---------- Responsive ---------- */

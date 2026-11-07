@@ -2,7 +2,8 @@
    Categories.css — consumes tokens from index.css
    • Mobile: 1 card per row (landscape crop)
    • Tablet+: 3 cards in a row (portrait crop)
-   • "Shop now" reveals on hover / stays visible on touch
+   • Hover zoom / reveal only on real mouse devices (no jumping
+     under the finger on phones). "Shop now" is always visible on touch.
    ========================================================== */
 
 .categories {
@@ -35,6 +36,8 @@
 }
 
 .categories__view-all {
+  display: inline-block;
+  padding: 0.5rem 0;               /* bigger tap area */
   font-size: 0.875rem;
   font-weight: 600;
   color: var(--color-accent);
@@ -43,9 +46,11 @@
   transition: color var(--transition);
 }
 
-.categories__view-all:hover {
-  color: var(--color-accent-hover);
-  text-decoration: underline;
+@media (hover: hover) {
+  .categories__view-all:hover {
+    color: var(--color-accent-hover);
+    text-decoration: underline;
+  }
 }
 
 /* ---------- Grid ---------- */
@@ -53,6 +58,10 @@
   display: grid;
   grid-template-columns: 1fr;
   gap: 1rem;
+}
+
+.categories__grid > * {
+  min-width: 0;                    /* stops wide content stretching the grid */
 }
 
 @media (min-width: 768px) {
@@ -73,6 +82,7 @@
   text-decoration: none;
   color: #fff;
   isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
 }
 
 @media (min-width: 768px) {
@@ -89,21 +99,20 @@
   transition: transform var(--transition-slow);
 }
 
-.category-card:hover .category-card__image,
-.category-card:focus-visible .category-card__image {
-  transform: scale(1.06);
-}
-
-/* Overlay — default + hover state */
+/* Overlay — gradients can't animate, so the darker layer fades in on top */
 .category-card__overlay {
   position: absolute;
   inset: 0;
   background: var(--gradient-overlay-dark);
-  transition: background var(--transition);
 }
 
-.category-card:hover .category-card__overlay {
+.category-card__overlay::after {
+  content: '';
+  position: absolute;
+  inset: 0;
   background: var(--gradient-overlay-darker);
+  opacity: 0;
+  transition: opacity var(--transition);
 }
 
 /* Content — title + CTA */
@@ -136,36 +145,53 @@
   }
 }
 
-/* Hover-reveal CTA */
+/* CTA — visible by default (touch), hover-reveal only with a mouse */
 .category-card__cta {
   display: inline-block;
   margin-top: 0.5rem;
   font-size: 0.875rem;
   font-weight: 600;
   color: var(--color-accent-bright);
-  opacity: 0;
-  transform: translateY(8px);
   transition: opacity var(--transition), transform var(--transition);
 }
 
-.category-card:hover .category-card__cta,
-.category-card:focus-visible .category-card__cta {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* Touch devices — always show CTA */
-@media (hover: none) {
+@media (hover: hover) {
   .category-card__cta {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  .category-card:hover .category-card__image {
+    transform: scale(1.06);
+  }
+
+  .category-card:hover .category-card__overlay::after {
+    opacity: 1;
+  }
+
+  .category-card:hover .category-card__cta {
     opacity: 1;
     transform: translateY(0);
   }
 }
 
-/* Keyboard focus */
+/* Keyboard focus (works on every device) */
 .category-card:focus-visible {
   outline: 3px solid var(--color-accent);
   outline-offset: 2px;
+}
+
+.category-card:focus-visible .category-card__image {
+  transform: scale(1.06);
+}
+
+.category-card:focus-visible .category-card__overlay::after {
+  opacity: 1;
+}
+
+.category-card:focus-visible .category-card__cta {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 /* ---------- Skeleton ---------- */
@@ -201,7 +227,7 @@
 @media (prefers-reduced-motion: reduce) {
   .category-card__image,
   .category-card__cta,
-  .category-card__overlay,
+  .category-card__overlay::after,
   .category-card--skeleton {
     transition: none;
     animation: none;

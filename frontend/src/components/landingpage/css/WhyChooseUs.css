@@ -1,6 +1,10 @@
 /* ==========================================================
    WhyChooseUs.css — consumes tokens from index.css
    Entrance via IntersectionObserver (data-visible="true")
+
+   Changes:
+   - Hover lift / icon spin only on real mouse devices
+   - Smaller entrance travel (16px) = less movement while scrolling
    ========================================================== */
 
 .why-section {
@@ -40,6 +44,7 @@
 
 .why-card {
   flex: 1 1 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -51,10 +56,10 @@
 
   /* entrance state */
   opacity: 0;
-  translate: 0 24px;
+  translate: 0 16px;
   transition:
-    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-    translate 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    translate 0.6s cubic-bezier(0.22, 1, 0.36, 1),
     transform var(--transition),
     box-shadow var(--transition);
 }
@@ -63,11 +68,6 @@
   opacity: 1;
   translate: 0 0;
   transition-delay: var(--delay, 0ms), var(--delay, 0ms), 0ms, 0ms;
-}
-
-.why-card[data-visible='true']:hover {
-  transform: translateY(-6px);
-  box-shadow: var(--shadow-xl);
 }
 
 @media (min-width: 640px)  { .why-card { flex: 1 1 calc(50% - 0.625rem); } }
@@ -85,13 +85,21 @@
   color: var(--color-accent);
   font-size: 1.5rem;
   margin-bottom: 1.25rem;
-  transition: transform var(--transition-slow), background var(--transition-slow);
+  transition: transform var(--transition-slow), background var(--transition-slow), color var(--transition-slow);
 }
 
-.why-card[data-visible='true']:hover .why-card__icon {
-  transform: scale(1.08) rotate(-4deg);
-  background: var(--color-accent);
-  color: #fff;
+/* ---------- Mouse-only hover effects ---------- */
+@media (hover: hover) {
+  .why-card[data-visible='true']:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-xl);
+  }
+
+  .why-card[data-visible='true']:hover .why-card__icon {
+    transform: scale(1.08) rotate(-4deg);
+    background: var(--color-accent);
+    color: #fff;
+  }
 }
 
 /* ---------- Text ---------- */

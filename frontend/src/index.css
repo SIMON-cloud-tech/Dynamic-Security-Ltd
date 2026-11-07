@@ -1,39 +1,52 @@
+/* ==========================================================
+   index.css — global design tokens + reset + base styles
+   Drip Mtaani
+
+   Order:
+     1. Design tokens (colours, shadows, radii, fonts, layout)
+     2. Reset
+     3. Page / document base
+     4. Media + form controls
+     5. Typography
+     6. Focus, selection, accessibility helpers
+     7. Layout helpers (container, section, skip link)
+     8. Base buttons (components can override)
+     9. Reduced motion
+
+   Component files (Navbar.css, Hero.css, Products.css …) consume
+   these tokens and do NOT repeat the reset.
+   ========================================================== */
+
+
+/* ==========================================================
+   1. DESIGN TOKENS
+   ========================================================== */
 :root {
-  /* ══════════════════════════════════════════════════════════
-     INK — warm dark scale (text, dark surfaces)
-     ══════════════════════════════════════════════════════════ */
+  /* ── INK — warm dark scale (text, dark surfaces) ─────────── */
   --color-ink:         #1C1A18;   /* warm near-black, like dark leather */
   --color-ink-soft:    #3A3631;   /* body copy */
   --color-muted:       #6B645B;   /* meta, counts */
   --color-faint:       #A39B8F;   /* placeholders only */
 
-  /* ══════════════════════════════════════════════════════════
-     SURFACES — paper scale (backgrounds)
-     ══════════════════════════════════════════════════════════ */
+  /* ── SURFACES — paper scale (backgrounds) ────────────────── */
   --color-bg:          #FBF9F5;   /* page background (paper) */
   --color-bg-soft:     #F4F0EA;   /* alternate page sections */
   --color-bg-muted:    #E8E0D3;   /* image placeholders, skeletons */
   --color-bg-sunken:   #E2D6C2;   /* deepest light layer (sole cream) */
 
-  /* ══════════════════════════════════════════════════════════
-     LINES
-     ══════════════════════════════════════════════════════════ */
+  /* ── LINES ───────────────────────────────────────────────── */
   --color-line:        #DDD4C6;
   --color-line-strong: #BFB3A1;
   --color-line-on-dark: rgba(255, 255, 255, 0.08);
 
-  /* ══════════════════════════════════════════════════════════
-     DARK SURFACES — warm black
-     (variable names kept so existing components don't break)
-     ══════════════════════════════════════════════════════════ */
+  /* ── DARK SURFACES — warm black
+        (names kept so existing components don't break) ─────── */
   --color-navy:        #1C1A18;   /* navbar, footer, chatbot header */
   --color-navy-dark:   #121110;   /* top bar — one shade deeper */
 
-  /* ══════════════════════════════════════════════════════════
-     ACCENT — tan leather (one hue, multiple tiers)
-     Buttons, links, active nav, sale tags. Keep to ~10% of the page.
-     White text on --color-accent passes contrast (5.3:1).
-     ══════════════════════════════════════════════════════════ */
+  /* ── ACCENT — tan leather (one hue, multiple tiers)
+        Buttons, links, active nav, sale tags. Keep to ~10% of the page.
+        White text on --color-accent passes contrast (5.3:1). ─ */
   --color-accent-deep:    #4A2A14;   /* darkest — text on pale tan bg */
   --color-accent-strong:  #6B3E1E;   /* deep — same use */
   --color-accent:         #9A5B2E;   /* primary — buttons, links, active nav */
@@ -50,34 +63,26 @@
   /* Deep accent — oxblood, for rare emphasis (footer strip, hover on dark) */
   --color-oxblood:        #5E1F23;
 
-  /* ══════════════════════════════════════════════════════════
-     SUCCESS — green (payment / confirmation only)
-     Kept green on purpose: M-Pesa confirmations should read as green.
-     ══════════════════════════════════════════════════════════ */
+  /* ── SUCCESS — green (payment / confirmation only).
+        Kept green on purpose: M-Pesa confirmations should read green. */
   --color-success:         #16A34A;
   --color-success-soft:    #E7F7EC;
   --color-success-bg:      #F0FBF4;
   --color-success-border:  #7ED9A0;
   --color-success-strong:  #0A3D22;
 
-  /* ══════════════════════════════════════════════════════════
-     DANGER — red (errors, out of stock)
-     ══════════════════════════════════════════════════════════ */
+  /* ── DANGER — red (errors, out of stock, cart badge) ─────── */
   --color-danger: #C42618;
 
-  /* ══════════════════════════════════════════════════════════
-     ON-DARK TEXT
-     ══════════════════════════════════════════════════════════ */
+  /* ── ON-DARK TEXT ────────────────────────────────────────── */
   --color-on-dark:        #EDE7DD;
   --color-on-dark-soft:   #C4BBAE;
   --color-on-dark-muted:  #948B7E;
 
-  /* ══════════════════════════════════════════════════════════
-     GRADIENTS
-     Decorative gradients removed (flat colour looks less "template").
-     Names kept so existing CSS still works. Image overlays and the
-     loading shimmer stay because they're functional.
-     ══════════════════════════════════════════════════════════ */
+  /* ── GRADIENTS
+        Decorative gradients removed (flat colour looks less "template").
+        Names kept so existing CSS still works. Image overlays and the
+        loading shimmer stay because they're functional. ─────── */
   --gradient-hero:   linear-gradient(#1C1A18, #1C1A18);
   --gradient-accent: linear-gradient(#9A5B2E, #9A5B2E);
   --gradient-overlay-dark: linear-gradient(
@@ -99,26 +104,333 @@
     #E8E0D3 100%
   );
 
-  /* ══════════════════════════════════════════════════════════
-     SHADOWS — soft and neutral (no coloured glow on buttons)
-     ══════════════════════════════════════════════════════════ */
+  /* ── SHADOWS — soft and neutral (no coloured glow on buttons) */
   --shadow-sm:     0 1px 3px rgba(28, 26, 24, 0.06);
   --shadow:        0 4px 12px rgba(28, 26, 24, 0.08);
   --shadow-lg:     0 10px 25px rgba(28, 26, 24, 0.10);
   --shadow-xl:     0 16px 36px rgba(28, 26, 24, 0.12);
-  --shadow-accent: 0 4px 12px rgba(28, 26, 24, 0.12);   /* was a green glow */
+  --shadow-accent: 0 4px 12px rgba(28, 26, 24, 0.12);
 
-  /* ══════════════════════════════════════════════════════════
-     RADII / MOTION / LAYOUT — unchanged
-     ══════════════════════════════════════════════════════════ */
-  --radius-sm: 0.375rem;
-  --radius:    0.5rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1rem;
+  /* ── RADII ───────────────────────────────────────────────── */
+  --radius-sm:   0.375rem;
+  --radius:      0.5rem;
+  --radius-md:   0.75rem;
+  --radius-lg:   1rem;
   --radius-pill: 999px;
 
-  --transition: 0.2s ease;
+  /* ── MOTION ──────────────────────────────────────────────── */
+  --transition:      0.2s ease;
   --transition-slow: 0.4s ease;
 
+  /* ── LAYOUT ──────────────────────────────────────────────── */
   --container-max: 1400px;
+  --header-h:      70px;           /* navbar height (top bar is extra) */
+
+  /* ── FONTS
+        Load them in index.html:
+        <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+        The fallbacks below keep the layout steady while they load. ── */
+  --font-body:    'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+}
+
+
+/* ==========================================================
+   2. RESET
+   ========================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+
+/* ==========================================================
+   3. DOCUMENT BASE
+   ========================================================== */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scrollbar-gutter: stable;         /* no layout shift when a scrollbar appears */
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--color-ink);
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  /* Safety net: anything wider than the screen is clipped instead of
+     making the page wobble sideways. It only hides the symptom — still
+     track down the real culprit. ("clip" keeps sticky headers working.) */
+  overflow-x: clip;
+}
+
+/* In-page links (#section) land below the sticky header */
+:target,
+[id] {
+  scroll-margin-top: calc(var(--header-h) + 1rem);
+}
+
+
+/* ==========================================================
+   4. MEDIA + FORM CONTROLS
+   ========================================================== */
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+img {
+  font-style: italic;               /* readable alt text if an image fails */
+}
+
+/* Form controls inherit the page font (browsers default to their own) */
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
+button:disabled,
+[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* 16px minimum stops iOS Safari zooming the page when a field is focused */
+input,
+select,
+textarea {
+  font-size: max(1rem, 16px);
+}
+
+textarea {
+  resize: vertical;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--color-faint);
+  opacity: 1;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+table {
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+
+/* ==========================================================
+   5. TYPOGRAPHY
+   ========================================================== */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  line-height: 1.15;
+  font-weight: 700;
+  color: var(--color-ink);
+  text-wrap: balance;               /* nicer line breaks on narrow screens */
+}
+
+/* Condensed display face for the big headings only */
+h1,
+h2 {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+p {
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+
+strong,
+b {
+  font-weight: 700;
+}
+
+small {
+  font-size: 0.875em;
+}
+
+
+/* ==========================================================
+   6. FOCUS, SELECTION, ACCESSIBILITY HELPERS
+   ========================================================== */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-deep);
+}
+
+/* Visible to screen readers only */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* "Skip to content" link — appears when focused with the keyboard */
+.skip-link {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 2000;
+  padding: 0.65rem 1rem;
+  background: var(--color-ink);
+  color: #fff;
+  border-radius: var(--radius);
+  transform: translateY(-200%);
+  transition: transform var(--transition);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+
+/* ==========================================================
+   7. LAYOUT HELPERS
+   ========================================================== */
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+@media (min-width: 640px) {
+  .container { padding-inline: 1.5rem; }
+}
+
+@media (min-width: 1024px) {
+  .container { padding-inline: 2rem; }
+}
+
+/* Alternate section background */
+.section-soft {
+  background: var(--color-bg-soft);
+}
+
+/* Empty image slot (while loading or missing) */
+.image-placeholder {
+  background: var(--color-bg-muted);
+}
+
+
+/* ==========================================================
+   8. BASE BUTTONS
+   Generic styles for pages that use .btn directly. Component files
+   scope their own (e.g. ".hero .btn") and override these.
+   ========================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;                 /* comfortable touch target */
+  padding: 0.8rem 1.5rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background var(--transition), color var(--transition),
+              border-color var(--transition), transform var(--transition);
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn-primary {
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.btn-dark {
+  background: var(--color-ink);
+  color: #fff;
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--color-ink);
+  border-color: var(--color-line-strong);
+}
+
+/* Hover only on real mouse devices — no sticky hover on phones */
+@media (hover: hover) {
+  .btn-primary:hover { background: var(--color-accent-hover); }
+  .btn-dark:hover    { background: var(--color-accent); }
+  .btn-outline:hover { border-color: var(--color-ink); }
+}
+
+
+/* ==========================================================
+   9. REDUCED MOTION
+   ========================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .btn,
+  .skip-link {
+    transition: none;
+  }
 }

@@ -2,6 +2,14 @@
    Products.css — consumes tokens from index.css
    Card classes scoped under .products-page to prevent
    collision with ProductManage.css (dashboard).
+
+   Changes:
+   - Hover lift / zoom only on real mouse devices (no jumping
+     under the finger while scrolling on phones)
+   - Entry animation uses "backwards" fill, so hover transforms
+     work again (the old "forwards" fill blocked them)
+   - Stagger delays repeat every 3 cards (works with Load More)
+   - "Add to Cart" is always visible on touch, hover-reveal with a mouse
    ========================================================== */
 
 /* ---------- Loading state (outside .products-page) ---------- */
@@ -11,6 +19,7 @@
   align-items: center;
   justify-content: center;
   min-height: 60vh;
+  min-height: 60svh;
   gap: 1.25rem;
   color: var(--color-muted);
   font-size: 1rem;
@@ -84,7 +93,7 @@
   border: 1px solid var(--color-line-strong);
   border-radius: var(--radius-pill);
   background: var(--color-bg);
-  font-size: 0.95rem;
+  font-size: 1rem;                 /* 16px+ stops iOS zooming the page on focus */
   color: var(--color-ink);
   outline: none;
   font-family: inherit;
@@ -103,6 +112,7 @@
 /* ---------- Load More — scoped ---------- */
 .products-page .load-more-btn {
   grid-area: loadmore;
+  min-height: 44px;
   padding: 0.85rem 1.75rem;
   background: var(--color-ink);
   color: #fff;
@@ -113,11 +123,18 @@
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
   transition: background var(--transition);
 }
 
-.products-page .load-more-btn:hover {
+.products-page .load-more-btn:active {
   background: var(--color-accent);
+}
+
+@media (hover: hover) {
+  .products-page .load-more-btn:hover {
+    background: var(--color-accent);
+  }
 }
 
 .products-page .load-more-btn:focus-visible {
@@ -140,6 +157,10 @@
   display: grid;
   grid-template-columns: 1fr;
   gap: 1.25rem;
+}
+
+.products-grid > * {
+  min-width: 0;
 }
 
 @media (min-width: 640px) {
@@ -175,23 +196,17 @@
   border-radius: var(--radius-lg);
   overflow: hidden;
   cursor: pointer;
-  opacity: 0;
-  animation: products-fade-up 0.5s ease forwards;
+  -webkit-tap-highlight-color: transparent;
+  /* "backwards" = hidden only during the delay, then released,
+     so :hover transforms are no longer blocked */
+  animation: products-fade-up 0.5s ease backwards;
   transition: box-shadow var(--transition), border-color var(--transition), transform var(--transition);
 }
 
-.products-page .product-card:nth-child(1) { animation-delay: 0.04s; }
-.products-page .product-card:nth-child(2) { animation-delay: 0.08s; }
-.products-page .product-card:nth-child(3) { animation-delay: 0.12s; }
-.products-page .product-card:nth-child(4) { animation-delay: 0.16s; }
-.products-page .product-card:nth-child(5) { animation-delay: 0.20s; }
-.products-page .product-card:nth-child(6) { animation-delay: 0.24s; }
-
-.products-page .product-card:hover {
-  box-shadow: var(--shadow-lg);
-  border-color: var(--color-line-strong);
-  transform: translateY(-4px);
-}
+/* Delays repeat every 3 cards → fine with "Load More" */
+.products-page .product-card:nth-child(3n + 1) { animation-delay: 0.04s; }
+.products-page .product-card:nth-child(3n + 2) { animation-delay: 0.08s; }
+.products-page .product-card:nth-child(3n + 3) { animation-delay: 0.12s; }
 
 @keyframes products-fade-up {
   from { opacity: 0; transform: translateY(10px); }
@@ -235,10 +250,6 @@
   object-fit: cover;
   display: block;
   transition: transform var(--transition-slow);
-}
-
-.products-page .product-card:hover .product-image img {
-  transform: scale(1.05);
 }
 
 .products-page .placeholder-image {
@@ -302,8 +313,10 @@
   margin-top: auto;
 }
 
+/* Visible by default (touch). Hover-reveal only with a mouse. */
 .products-page .add-to-cart-btn {
   width: 100%;
+  min-height: 46px;
   padding: 0.875rem 1rem;
   background: var(--color-ink);
   color: #fff;
@@ -313,19 +326,13 @@
   font-size: 0.9375rem;
   font-weight: 600;
   cursor: pointer;
-  opacity: 0;
-  transform: translateY(6px);
+  -webkit-tap-highlight-color: transparent;
   transition: opacity var(--transition), transform var(--transition), background var(--transition);
 }
 
-.products-page .product-card:hover .add-to-cart-btn,
-.products-page .product-card:focus-within .add-to-cart-btn {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.products-page .add-to-cart-btn:hover {
+.products-page .add-to-cart-btn:active {
   background: var(--color-accent);
+  transform: scale(0.98);
 }
 
 .products-page .add-to-cart-btn:focus-visible {
@@ -335,10 +342,31 @@
   transform: translateY(0);
 }
 
-@media (hover: none) {
+/* ---------- Mouse-only effects ---------- */
+@media (hover: hover) {
+  .products-page .product-card:hover {
+    box-shadow: var(--shadow-lg);
+    border-color: var(--color-line-strong);
+    transform: translateY(-4px);
+  }
+
+  .products-page .product-card:hover .product-image img {
+    transform: scale(1.05);
+  }
+
   .products-page .add-to-cart-btn {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  .products-page .product-card:hover .add-to-cart-btn,
+  .products-page .product-card:focus-within .add-to-cart-btn {
     opacity: 1;
     transform: translateY(0);
+  }
+
+  .products-page .add-to-cart-btn:hover {
+    background: var(--color-accent);
   }
 }
 
@@ -388,8 +416,6 @@
   .products-page .load-more-btn {
     animation: none;
     transition: none;
-    opacity: 1;
-    transform: none;
   }
   .products-spinner {
     animation-duration: 2s;
