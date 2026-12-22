@@ -9,6 +9,7 @@ import '../css/Dashboard.css';
 import ProductManage from './ProductManage.jsx';
 import BlogManage from './BlogManage.jsx';
 import Inventory from './Inventory.jsx';
+import Customizations from './Customizations.jsx';
 import TestimonialsManage from './TestimonialManage.jsx';
 
 const MENU = [
@@ -16,6 +17,7 @@ const MENU = [
   { id: 'blog',         label: 'Blog',         icon: FiEdit,    component: BlogManage },
   { id: 'inventory',    label: 'Inventory',    icon: FiBox,     component: Inventory },
   { id: 'testimonials', label: 'Testimonials', icon: FiStar,    component: TestimonialsManage },
+  {id: 'customizations', label: 'Customizations', icon: FiEdit, component: Customizations },
 ];
 
 const Dashboard = ({ setUser }) => {
