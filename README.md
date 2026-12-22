@@ -1,199 +1,160 @@
+# Dynamic Shield Technologies Ltd — Security & Smart Automation Platform
 
-# Thrift Store - Premium Street Footwear Platform
-
-Thrift Store (Drip Mtaani) is a complete e-commerce management platform that combines a public-facing storefront with a private admin dashboard. It allows businesses to showcase authentic footwear, publish blog posts, manage client testimonials, and handle orders via WhatsApp and M-Pesa — all without any technical help.
+Dynamic Shield Technologies Ltd (`#BESTINCLASS`) is a full-stack MERN + SSR web platform combining a database-driven public storefront with a gated admin CMS dashboard. It is built for integrated security, surveillance, networking, access control, and gate automation — centralizing brand copy, contact details, navigation dropdowns, and the 10 core service offerings in a single MongoDB `customizations` document (`key: 'site_config'`), while retaining e-commerce catalog, cart, WhatsApp quote/order flows, and M-Pesa payment support.
 
 ## Features
 
-### Public Website
-- **Homepage** – High-converting landing page with hero section, category filters, trending products, and call-to-action.
-- **Collections/Categories** – Browse shoes by category (Sneakers, Timberland, Office Shoes) with dynamic filtering and search.
-- **Products** – Detailed product pages with HD image galleries, size selectors, and real-time stock availability.
-- **Cart Drawer** – Seamless slide-out cart with quantity controls, delivery fee calculation, and subtotal summary.
-- **Checkout** – Integrated checkout form that captures delivery details, supports M-Pesa payment instructions, and sends orders directly to WhatsApp.
-- **Blogs** – Read articles about sneaker culture, styling tips, and store updates.
-- **Testimonials** – Read feedback from satisfied clients.
-- **Contact** – Enquire via WhatsApp, call, or contact form.
+### Public Storefront (SSR-Ready)
+- **Homepage** – Hero section with video/media support, `#BESTINCLASS` badge, marketing strip, `WhyChooseUs` cards, and service/product discovery.
+- **Solutions & Collections (`/collections/:category`)** – Dynamic category and service browsing across the 10 core offerings (`intruder-alarms`, `networking`, `cctv`, `power-backup`, `electric-fencing`, `biometric-access`, `motion-sensors`, `intercom-video`, `fire-smoke-detectors`, `gate-automation`).
+- **Products & Detail Views** – Catalog listings, galleries, stock/variant selection, and product detail pages.
+- **Cart Drawer & Checkout** – Slide-out cart, quantity controls, delivery calculation, M-Pesa instructions, and formatted WhatsApp order/quote dispatch.
+- **About / Story** – Database-backed company narrative, mission, vision, and core values.
+- **Blogs & Testimonials** – Articles, installation notes, and client feedback.
+- **Contact** – Dynamic phone, WhatsApp, email, working hours, coverage note, and quote request form.
 
-### Admin Dashboard
-- **Product Management** – Add, edit, and delete shoes with up to 4 images, sizes, pricing, and badges (e.g., "Best Seller").
-- **Inventory Management** – Track stock levels for specific shoe sizes.
-- **Blog Management** – Write and publish blog posts with cover images and keywords.
-- **Testimonials Management** – Collect and display client feedback.
-- **Secure Authentication** – Login with email and password, protected by JWT and HTTP-only cookies.
-- **User Profile** – View and manage admin profile.
-- **Dark Mode** – Built-in theme toggle for the dashboard.
+### Gated Admin Dashboard (`/dashboard/*`)
+- **Site Customizations (`Customizations.jsx`)** – Edit Brand, Contact, Navbar dropdown, Hero, Story, `WhyChooseUs`, Services (add/remove/slugify + Sync Navbar Dropdown), and Contact page copy; reload, save via `PUT /api/config`, or reset via `POST /api/config/reset`.
+- **Product & Inventory Management** – Create, update, and delete catalog items and stock levels.
+- **Blog & Testimonials Management** – Publish and moderate articles and client reviews.
+- **Protected Access** – Admin login at `/admin` backed by JWT + HTTP-only cookies, OTP password reset at `/reset`, and role/auth checks on write endpoints.
 
-### Technical Features
-- **Responsive Design** – Mobile-first architecture that works perfectly on desktop, tablet, and mobile.
-- **SEO Optimized** – Dynamic meta tags via React Helmet, Open Graph tags, and clean URLs.
-- **Cloud Image Upload** – Secure image uploading to Cloudinary, with automatic resizing.
-- **WhatsApp Checkout** – Orders are formatted and sent directly to the business owner's WhatsApp.
-- **M-Pesa Integration** – Clear payment instructions using the business Paybill and Account number.
-- **Secure Authentication** – JWT with HTTP-only cookies and password reset via email OTP.
+### Technical Highlights
+- **Centralized CMS Config** – `CustomizationContext` fetches `/api/config` once, merges over `DEFAULT_CUSTOMIZATION` for SSR/fallback resilience, and exposes `refreshConfig()`.
+- **Legacy Compatibility** – `/api/config` preserves top-level `whatsappNumber`, `phoneNumber`, and `mpesa` fields alongside the structured `site_config` document.
+- **Gated Mutations** – `configRoute.js` enforces `protect` + admin gating, `ALLOWED_KEYS` whitelisting, and slug sanitization on `PUT /` and `POST /reset`.
+- **Theming & Design Tokens** – `index.css` defines command-slate, shield-blue, and semantic status tokens consumed by `Customizations.css` and storefront components.
+- **Media & SEO** – Cloudinary uploads via Multer memory storage and dynamic metadata with React Helmet Async.
 
-## Technologies Used
+## Tech Stack
 
 ### Frontend
-- **React** – UI library for building the user interface
-- **Vite** – Build tool for fast development and production builds
-- **React Router** – Client-side routing
-- **React Icons** – Icon library for UI components
-- **React Helmet Async** – Dynamic SEO meta tags
+- **React** & **React Router** – UI rendering and public/protected routing
+- **Vite** – Dev server, production builds, and SSR bundling (`ssr.noExternal`)
+- **React Icons** – UI and `WhyChooseUs` icon-key mapping
+- **React Helmet Async** – Dynamic SEO tags
 
 ### Backend
-- **Node.js** – JavaScript runtime for the backend
-- **Express.js** – Web framework for building APIs
-- **MongoDB & Mongoose** – NoSQL database for scalable data storage
-- **JWT** – Authentication via JSON Web Tokens
-- **bcryptjs** – Password hashing for security
-- **Multer** – Image upload handling (memory storage)
-- **Cloudinary** – Cloud storage for product and blog images
-- **Cookie Parser** – Parse cookies for authentication
+- **Node.js** & **Express.js** – REST API and SSR server integration
+- **MongoDB & Mongoose** – Persistence including the `customizations` (`site_config`) collection
+- **JWT & Cookie Parser** – HTTP-only cookie authentication
+- **bcryptjs** – Password hashing
+- **Multer & Cloudinary** – Memory-buffered uploads and cloud media hosting
 
 ## Data Flow
 
-### Product Management
-1. Admin adds a product via the dashboard.
-2. The frontend sends a `multipart/form-data` request to the backend.
-3. Multer processes the image buffers in memory.
-4. Images are uploaded to Cloudinary, returning secure URLs.
-5. Product data (including Cloudinary URLs) is saved to the MongoDB `products` collection.
-6. The product appears on the public storefront instantly.
+### Site Customization (CMS)
+1. Storefront mounts `CustomizationProvider` (`App.jsx`) and requests `GET /api/config`.
+2. Backend reads `key: 'site_config'` from `customizations` (auto-seeding `DEFAULT_CONFIG` if empty, or returning defaults if unreachable) plus legacy `whatsappNumber`/`phoneNumber`/`mpesa` fields.
+3. `Navbar`, `Hero`, `Story`, `WhyChooseUs`, and `Contact` consume `useCustomization()`.
+4. Authenticated admin edits fields in `Customizations.jsx` and submits `PUT /api/config` (with `credentials: 'include'`).
+5. `customizationController.js` validates `ALLOWED_KEYS` and slugs, updates MongoDB, and returns the updated document; `refreshConfig()` updates live context.
 
-### Checkout & Orders
-1. Customer adds shoes to the cart (managed globally via React Context/Outlet Context).
-2. Customer fills out the checkout form (Name, Phone, Location, Payment Method).
-3. On submission, the frontend formats a detailed order message.
-4. The order is sent to the business's WhatsApp via a `wa.me` link.
-5. The order is also logged to the backend via `POST /api/orders` for record-keeping.
-
-### User Authentication
-1. Admin logs in with email and password.
-2. Backend validates credentials against the MongoDB `users` collection.
-3. JWT token is generated and stored in an HTTP-only cookie.
-4. User is redirected to the dashboard.
-5. Subsequent requests are authenticated via the cookie.
+### Catalog, Checkout & Auth
+- **Products & Media:** Dashboard submits `multipart/form-data` → Multer buffers → Cloudinary returns URLs → MongoDB `products` stores records.
+- **Orders & Quotes:** Cart/checkout formats details for `wa.me` and logs records via `POST /api/orders`.
+- **Auth:** `/api/login` issues JWT HTTP-only cookie; `/api/profile` gates `/dashboard/*`; `protect` + admin check guards `PUT /api/config` and `POST /api/config/reset`.
 
 ## API Endpoints
 
-### Public Endpoints
-- `GET /api/products` – Fetch all products (supports `?category=` filter)
-- `GET /api/products/:id` – Fetch a single product
-- `GET /api/categories` – Fetch all product categories
-- `GET /api/blogs` – Fetch all blog posts
-- `GET /api/testimonials` – Fetch all testimonials
-- `GET /api/config` – Fetch public config (WhatsApp number, M-Pesa details)
+### Public
+- `GET /api/config` – Site configuration (auto-seeded) + legacy `whatsappNumber`, `phoneNumber`, `mpesa` fields
+- `GET /api/products` – List products (supports `?category=` filter)
+- `GET /api/products/:id` – Fetch single product
+- `GET /api/categories` – List categories
+- `GET /api/blogs` – List blog posts
+- `GET /api/testimonials` – List testimonials
 - `GET /api/health` – Health check
 
-### Protected Endpoints (Requires Authentication)
-- `POST /api/products` – Add new product
-- `PUT /api/products/:id` – Update product
-- `DELETE /api/products/:id` – Delete product
-- `POST /api/blogs` – Add new blog
-- `PUT /api/blogs/:id` – Update blog
-- `DELETE /api/blogs/:id` – Delete blog
-- `POST /api/testimonials` – Add new testimonial
-- `PUT /api/testimonials/:id` – Update testimonial
-- `DELETE /api/testimonials/:id` – Delete testimonial
+### Protected (Auth + Admin)
+- `PUT /api/config` – Update whitelisted `site_config` sections and sanitized service slugs
+- `POST /api/config/reset` – Reset `site_config` to `DEFAULT_CONFIG`
+- `POST /api/products`, `PUT /api/products/:id`, `DELETE /api/products/:id` – Product CRUD
+- `POST /api/blogs`, `PUT /api/blogs/:id`, `DELETE /api/blogs/:id` – Blog CRUD
+- `POST /api/testimonials`, `PUT /api/testimonials/:id`, `DELETE /api/testimonials/:id` – Testimonial CRUD
 
-### Authentication Endpoints
-- `POST /api/register` – Register new admin
-- `POST /api/login` – Login user
-- `GET /api/profile` – Get user profile
-- `POST /api/logout` – Logout user
+### Auth & Password Reset
+- `POST /api/register`, `POST /api/login`, `GET /api/profile`, `POST /api/logout`
+- `POST /api/reset/send-otp`, `POST /api/reset/verify-otp`, `POST /api/reset/reset-password`
 
-### Password Reset Endpoints
-- `POST /api/reset/send-otp` – Send OTP for password reset
-- `POST /api/reset/verify-otp` – Verify OTP
-- `POST /api/reset/reset-password` – Reset password
-
-## Installation and Setup
+## Installation & Setup
 
 ### Prerequisites
-- Node.js (v18 or higher)
+- Node.js (v18+)
 - npm or yarn
 - MongoDB (local or Atlas)
 
-### Backend Setup
-1. Navigate to the backend folder:
-   ```bash
-   cd backend
-   ```
+### Backend
+```bash
+cd backend
+npm install
+```
 
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
+Create `backend/.env`:
+```env
+PORT=5000
+MONGO_URI=your_mongodb_connection_string
+JWT_SECRET=your_jwt_secret
+CLOUDINARY_CLOUD_NAME=your_cloudinary_name
+CLOUDINARY_API_KEY=your_cloudinary_api_key
+CLOUDINARY_API_SECRET=your_cloudinary_api_secret
+WHATSAPP_NUMBER=254789679161
+PHONE_NUMBER=254789679161
+CONTACT_EMAIL=info@dynamicshield.co.ke
+MPESA_PAYBILL=400200
+MPESA_BUSINESS_NAME=DYNAMIC SHIELD TECHNOLOGIES LTD
+MPESA_ACCOUNT=254789679161
+```
 
-3. Create a `.env` file in the backend root and add the following:
-   ```env
-   PORT=5000
-   MONGO_URI=your_mongodb_connection_string
-   JWT_SECRET=your_jwt_secret
-   CLOUDINARY_CLOUD_NAME=your_cloudinary_name
-   CLOUDINARY_API_KEY=your_cloudinary_api_key
-   CLOUDINARY_API_SECRET=your_cloudinary_api_secret
-   WHATSAPP_NUMBER=254789679161
-   MPESA_PAYBILL=400200
-   MPESA_ACCOUNT=25479396676801
-   ```
+```bash
+npm run dev
+```
 
-4. Start the backend server:
-   ```bash
-   npm run dev
-   ```
+### Frontend
+```bash
+cd frontend
+npm install
+```
 
-### Frontend Setup
-1. Navigate to the frontend folder:
-   ```bash
-   cd frontend
-   ```
+Create `frontend/.env`:
+```env
+VITE_API_BASE_URL=http://localhost:5000/api
+VITE_WHATSAPP_NUMBER=254789679161
+```
 
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-
-3. Create a `.env` file in the frontend root:
-   ```env
-   VITE_API_BASE_URL=http://localhost:5000
-   VITE_WHATSAPP_NUMBER=254789679161
-   ```
-
-4. Start the Vite development server:
-   ```bash
-   npm run dev
-   ```
+```bash
+npm run dev
+```
 
 ## Folder Structure
 
 ```text
-thrift-store/
+dynamic-shield/
 ├── backend/
 │   ├── config/
 │   │   └── db.js
 │   ├── controllers/
 │   │   ├── authController.js
 │   │   ├── blogController.js
+│   │   ├── customizationController.js
+│   │   ├── orderController.js
 │   │   ├── productController.js
-│   │   ├── testimonialController.js
-│   │   ├── configController.js
-│   │   └── orderController.js
+│   │   └── testimonialController.js
 │   ├── middleware/
 │   │   ├── authMiddleware.js
 │   │   └── uploadMiddleware.js
 │   ├── models/
+│   │   ├── Blog.js
+│   │   ├── Customization.js
 │   │   ├── Product.js
-│   │   ├── User.js
-│   │   └── Blog.js
+│   │   └── User.js
 │   ├── routes/
 │   │   ├── authRoute.js
 │   │   ├── blogRoute.js
-│   │   ├── productRoute.js
-│   │   ├── testimonialRoute.js
 │   │   ├── configRoute.js
-│   │   └── orderRoute.js
+│   │   ├── orderRoute.js
+│   │   ├── productRoute.js
+│   │   └── testimonialRoute.js
 │   ├── utils/
 │   │   ├── cloudinary.js
 │   │   ├── sendEmail.js
@@ -204,57 +165,51 @@ thrift-store/
 │   ├── src/
 │   │   ├── components/
 │   │   │   ├── dashboard/
-│   │   │   │   ├── jsx/
-│   │   │   │   │   ├── Dashboard.jsx
-│   │   │   │   │   ├── ProductManage.jsx
-│   │   │   │   │   ├── BlogManage.jsx
-│   │   │   │   │   ├── Inventory.jsx
-│   │   │   │   │   └── TestimonialsManage.jsx
-│   │   │   │   └── css/
+│   │   │   │   ├── css/
+│   │   │   │   │   └── Customizations.css
+│   │   │   │   └── jsx/
+│   │   │   │       ├── BlogManage.jsx
+│   │   │   │       ├── Customizations.jsx
+│   │   │   │       ├── Dashboard.jsx
+│   │   │   │       ├── Inventory.jsx
+│   │   │   │       ├── ProductManage.jsx
+│   │   │   │       └── TestimonialsManage.jsx
 │   │   │   ├── landingpage/
-│   │   │   │   ├── jsx/
-│   │   │   │   │   ├── Navbar.jsx
-│   │   │   │   │   ├── Footer.jsx
-│   │   │   │   │   ├── Hero.jsx
-│   │   │   │   │   ├── Categories.jsx
-│   │   │   │   │   ├── Products.jsx
-│   │   │   │   │   ├── CategoryPage.jsx
-│   │   │   │   │   ├── ProductDetail.jsx
-│   │   │   │   │   ├── Checkout.jsx
-│   │   │   │   │   ├── Cart.jsx
-│   │   │   │   │   └── Contact.jsx
-│   │   │   │   └── css/
+│   │   │   │   ├── css/
+│   │   │   │   └── jsx/
+│   │   │   │       ├── Cart.jsx
+│   │   │   │       ├── Categories.jsx
+│   │   │   │       ├── CategoryPage.jsx
+│   │   │   │       ├── Checkout.jsx
+│   │   │   │       ├── Contact.jsx
+│   │   │   │       ├── Footer.jsx
+│   │   │   │       ├── Hero.jsx
+│   │   │   │       ├── Navbar.jsx
+│   │   │   │       ├── ProductDetail.jsx
+│   │   │   │       ├── Products.jsx
+│   │   │   │       └── Story.jsx
 │   │   │   └── SEO/
 │   │   │       └── Seo.jsx
+│   │   ├── context/
+│   │   │   └── CustomizationContext.jsx
 │   │   ├── layouts/
 │   │   │   └── PublicLayout.jsx
 │   │   ├── pages/
-│   │   │   ├── Home.jsx
 │   │   │   ├── About.jsx
-│   │   │   └── Contact.jsx
+│   │   │   ├── Contact.jsx
+│   │   │   └── Home.jsx
 │   │   ├── utils/
 │   │   │   └── CartUtil.js
-│   │   ├── index.css
 │   │   ├── App.jsx
+│   │   ├── index.css
 │   │   └── main.jsx
+│   ├── vite.config.js
 │   └── package.json
 └── README.md
 ```
 
-## How Data Flows in Thrift Store
+## Contact
 
-The Thrift Store platform operates on a modern MERN (MongoDB, Express, React, Node) stack architecture. All data is stored securely in a MongoDB database. When a visitor views the public website, the frontend makes API calls to the backend, which queries MongoDB and returns the data as JSON. 
-
-For example, when someone visits a specific category, a `GET` request is sent to `/api/products?category=sneakers`, the backend queries the database, and the products are displayed as cards. All public content is fetched dynamically, ensuring that any update made through the admin dashboard (like a price change or a new shoe) appears instantly on the live site.
-
-Images are handled via Cloudinary. When an admin uploads an image, the backend streams it to Cloudinary and stores the resulting URL in MongoDB. Authentication is managed via JWT tokens stored in HTTP-only cookies, ensuring that only authorized users can access the admin dashboard. This highly scalable data flow means you have full control over your e-commerce store without needing to touch a single line of code.
-
-## Live Demo & Contact
-
-**🔗 Live Site:** https://thriftstore.co.ke
-
-**📧 Email:** simonmbithi143@gmail.com  
-**📱 Phone:** +254789679161
-
-Feel free to explore the platform and get in touch if you have any questions or would like to discuss a project.
-```
+- **Email:** info@dynamicshield.co.ke (or simonmbithi143@gmail.com)
+- **Phone / WhatsApp:** +254789679161
+- **Location:** Nairobi, Kenya (installations and support across Nairobi and countrywide on request)
