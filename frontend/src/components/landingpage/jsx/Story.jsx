@@ -1,9 +1,13 @@
 import { useEffect, useRef } from 'react';
+import { useCustomization, DEFAULT_CUSTOMIZATION } from '../../../context/CustomizationContext';
 import '../css/Story.css';
-import aboutImage from '/shoe.webp';
 
 const Story = () => {
+  const { config } = useCustomization();
   const sectionRef = useRef(null);
+
+  const story = config.story || DEFAULT_CUSTOMIZATION.story;
+  const brandName = config.brand?.name || DEFAULT_CUSTOMIZATION.brand.name;
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -23,68 +27,46 @@ const Story = () => {
 
   return (
     <div className="about-page">
-      {/* ── HERO / INTRO ── */}
       <section className="about-hero">
         <div className="about-hero-overlay">
-          <h1>About Drip Mtaani</h1>
-          <p>Nairobi's home for authentic street footwear, since day one.</p>
+          <h1>{story.heroTitle}</h1>
+          <p>{story.heroSubtitle}</p>
         </div>
       </section>
 
-      {/* ── COMPANY INFO + IMAGE ── */}
       <section className="about-content">
         <div className="about-image">
           <img
-            src={aboutImage}
-            alt="Drip Mtaani Store"
+            src={story.imageUrl}
+            alt={brandName}
             loading="lazy"
             decoding="async"
           />
         </div>
         <div className="about-text">
-          <h2>Who We Are</h2>
-          <p>
-            <strong>Drip Mtaani</strong> is Nairobi's premier destination for
-            authentic street footwear. We curate sneakers, boots, and formal
-            shoes from the world's most sought-after brands — every pair
-            verified, every style on point. From the latest drops to timeless
-            classics, we bring the culture straight to your doorstep.
-          </p>
-          <p>
-            Built for the streets, we serve everyone from sneakerheads chasing
-            grails to professionals who need a clean pair of leather shoes for
-            the office. Whether you're in Kilimani, Kasarani, Westlands, or
-            anywhere across Nairobi, our same-day delivery gets your kicks to
-            you fast. Countrywide deliveries available on request.
-          </p>
-          <p className="tagline">👟 Step Into The Culture</p>
+          <h2>{story.heading}</h2>
+          {(story.paragraphs || []).map((paragraph, idx) => (
+            <p key={idx}>{paragraph}</p>
+          ))}
+          {story.tagline && <p className="tagline">{story.tagline}</p>}
         </div>
       </section>
 
-      {/* ── MISSION, VISION, VALUES ── */}
       <section className="about-mvv" ref={sectionRef}>
         <div className="mvv-card">
-          <h3>🎯 Mission</h3>
-          <p>
-            To make authentic, premium footwear accessible to every drip lover
-            in Nairobi — without the fakes, without the markup, without the
-            hassle.
-          </p>
+          <h3>Mission</h3>
+          <p>{story.mission}</p>
         </div>
         <div className="mvv-card">
-          <h3>🔭 Vision</h3>
-          <p>
-            To become East Africa's most trusted name in street footwear —
-            where every pair tells a story and every customer walks out
-            with confidence.
-          </p>
+          <h3>Vision</h3>
+          <p>{story.vision}</p>
         </div>
         <div className="mvv-card">
-          <h3>⭐ Core Values</h3>
+          <h3>Core Values</h3>
           <ul>
-            <li>Authenticity</li>
-            <li>Style</li>
-            <li>Reliability</li>
+            {(story.coreValues || []).map((val, idx) => (
+              <li key={idx}>{val}</li>
+            ))}
           </ul>
         </div>
       </section>
