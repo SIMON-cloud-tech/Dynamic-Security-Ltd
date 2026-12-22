@@ -1,0 +1,205 @@
+.customizations-form {
+  --bg-card: #ffffff;
+  --bg-subtle: #f8fafc;
+  --border: #e2e8f0;
+  --text-main: #0f172a;
+  --text-muted: #475569;
+  --accent: #0f172a;
+  --accent-hover: #1e293b;
+  --danger: #b91c1c;
+  --danger-bg: #fef2f2;
+  --success: #15803d;
+  --success-bg: #f0fdf4;
+  --info: #0369a1;
+  --info-bg: #f0f9ff;
+
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1.5rem;
+  color: var(--text-main);
+  font-family: inherit;
+}
+
+.customizations-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.25rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+
+.customizations-header h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.customizations-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.customizations-form button {
+  padding: 0.55rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-main);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.customizations-form button:hover:not(:disabled) {
+  background: var(--bg-subtle);
+  border-color: #cbd5e1;
+}
+
+.customizations-form button[type='submit'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.customizations-form button[type='submit']:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.customizations-form button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.status-banner {
+  padding: 0.8rem 1rem;
+  margin-bottom: 1.25rem;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.status-success {
+  color: var(--success);
+  background: var(--success-bg);
+  border-color: #bbf7d0;
+}
+
+.status-error {
+  color: var(--danger);
+  background: var(--danger-bg);
+  border-color: #fecaca;
+}
+
+.status-info {
+  color: var(--info);
+  background: var(--info-bg);
+  border-color: #bae6fd;
+}
+
+.customizations-form fieldset {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.25rem;
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.customizations-form fieldset:disabled {
+  opacity: 0.7;
+}
+
+.customizations-form legend {
+  padding: 0 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.customizations-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.customizations-form input,
+.customizations-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.92rem;
+  font-family: inherit;
+  color: var(--text-main);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.customizations-form input:focus,
+.customizations-form textarea:focus {
+  outline: none;
+  background: var(--bg-card);
+  border-color: var(--accent);
+}
+
+.customizations-form textarea {
+  resize: vertical;
+  min-height: 84px;
+}
+
+/* Make full-width fields span both columns */
+.customizations-form fieldset > label:has(textarea),
+.service-toolbar,
+.service-row {
+  grid-column: 1 / -1;
+}
+
+.service-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.service-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.3fr) minmax(0, 1.2fr) auto;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.65rem;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+@media (max-width: 768px) {
+  .customizations-form {
+    padding: 0.85rem;
+  }
+
+  .customizations-form fieldset {
+    grid-template-columns: 1fr;
+    padding: 1rem;
+  }
+
+  .service-row {
+    grid-template-columns: 1fr;
+  }
+}
