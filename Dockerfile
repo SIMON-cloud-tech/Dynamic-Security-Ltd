@@ -23,8 +23,9 @@ WORKDIR /app
 RUN rm -rf ./backend/public ./backend/dist-server \
  && mkdir -p ./backend/public ./backend/dist-server \
  && cp -r ./frontend/dist/client/* ./backend/public/ \
- && cp -r ./frontend/dist/server/* ./backend/dist-server/
-
+ && cp -r ./frontend/dist/server/* ./backend/dist-server/ \
+ && printf '{"type":"module"}\n' > ./backend/dist-server/package.json
+ 
 # ── Expose port ──
 EXPOSE 5000
 
