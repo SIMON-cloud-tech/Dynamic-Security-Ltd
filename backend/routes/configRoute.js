@@ -1,7 +1,7 @@
 const router = require('express').Router();
 const Customization = require('../models/Customization');
 // Uncomment and adjust to match your auth middleware file/export:
-// const { protect } = require('../middleware/authMiddleware');
+const { protect } = require('../middleware/authMiddleware');
 
 const rawPhone = (process.env.PHONE_NUMBER || '254789679161').replace(/\D/g, '');
 const rawWhatsapp = (process.env.WHATSAPP_NUMBER || rawPhone || '254789679161').replace(/\D/g, '');
@@ -148,7 +148,7 @@ router.get('/', async (req, res) => {
 });
 
 // Update site configuration (add your auth middleware: router.put('/', protect, async (req, res) => {)
-router.put('/', async (req, res) => {
+router.put('/', protect, async (req, res) => {
   try {
     const payload = { key: 'site_config' };
 
@@ -184,7 +184,7 @@ router.put('/', async (req, res) => {
 });
 
 // Reset site configuration to DEFAULT_CONFIG (add your auth middleware here too)
-router.post('/reset', async (req, res) => {
+router.post('/reset', protect, async (req, res) => {
   try {
     const resetDoc = await Customization.findOneAndUpdate(
       { key: 'site_config' },
