@@ -1,5 +1,10 @@
 const router = require('express').Router();
 const Customization = require('../models/Customization');
+// Uncomment and adjust to match your auth middleware file/export:
+// const { protect } = require('../middleware/authMiddleware');
+
+const rawPhone = (process.env.PHONE_NUMBER || '254789679161').replace(/\D/g, '');
+const rawWhatsapp = (process.env.WHATSAPP_NUMBER || rawPhone || '254789679161').replace(/\D/g, '');
 
 const DEFAULT_CONFIG = {
   key: 'site_config',
@@ -12,8 +17,8 @@ const DEFAULT_CONFIG = {
   },
   contact: {
     phoneDisplay: process.env.PHONE_NUMBER || '0789 679 161',
-    phoneHref: `tel:+${process.env.PHONE_NUMBER || '254789679161'}`,
-    whatsappNumber: process.env.WHATSAPP_NUMBER || '254789679161',
+    phoneHref: `tel:+${rawPhone}`,
+    whatsappNumber: rawWhatsapp,
     email: process.env.CONTACT_EMAIL || 'info@dynamicshield.co.ke',
     location: 'Nairobi, Kenya',
     workingHours: [
@@ -92,6 +97,25 @@ const DEFAULT_CONFIG = {
   },
 };
 
+const ALLOWED_KEYS = [
+  'brand',
+  'contact',
+  'navbar',
+  'hero',
+  'story',
+  'whyChooseUs',
+  'services',
+  'contactPage',
+];
+
+const sanitizeSlug = (value = '') =>
+  value
+    .toString()
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+
 const buildLegacyFields = (doc) => ({
   whatsappNumber: process.env.WHATSAPP_NUMBER || doc?.contact?.whatsappNumber || '254789679161',
   phoneNumber: process.env.PHONE_NUMBER || doc?.contact?.whatsappNumber || '254789679161',
@@ -102,6 +126,7 @@ const buildLegacyFields = (doc) => ({
   },
 });
 
+// Public read — seeds DEFAULT_CONFIG if the collection is empty
 router.get('/', async (req, res) => {
   try {
     let doc = await Customization.findOne({ key: 'site_config' }).lean();
@@ -122,9 +147,26 @@ router.get('/', async (req, res) => {
   }
 });
 
+// Update site configuration (add your auth middleware: router.put('/', protect, async (req, res) => {)
 router.put('/', async (req, res) => {
   try {
-    const payload = { ...req.body, key: 'site_config' };
+    const payload = { key: 'site_config' };
+
+    for (const field of ALLOWED_KEYS) {
+      if (req.body[field] !== undefined) {
+        payload[field] = req.body[field];
+      }
+    }
+
+    if (Array.isArray(payload.services)) {
+      payload.services = payload.services.map((s) => ({
+        name: (s.name || '').trim(),
+        slug: sanitizeSlug(s.slug || s.name),
+        categoryGroup: (s.categoryGroup || 'Solutions').trim(),
+        shortDescription: (s.shortDescription || '').trim(),
+      }));
+    }
+
     const updated = await Customization.findOneAndUpdate(
       { key: 'site_config' },
       { $set: payload },
@@ -138,6 +180,25 @@ router.put('/', async (req, res) => {
   } catch (err) {
     console.error('❌ Failed to update customization config:', err);
     res.status(400).json({ message: 'Invalid configuration payload' });
+  }
+});
+
+// Reset site configuration to DEFAULT_CONFIG (add your auth middleware here too)
+router.post('/reset', async (req, res) => {
+  try {
+    const resetDoc = await Customization.findOneAndUpdate(
+      { key: 'site_config' },
+      { $set: DEFAULT_CONFIG },
+      { new: true, upsert: true, runValidators: true }
+    ).lean();
+
+    res.json({
+      ...buildLegacyFields(resetDoc),
+      ...resetDoc,
+    });
+  } catch (err) {
+    console.error('❌ Failed to reset customization config:', err);
+    res.status(500).json({ message: 'Failed to reset configuration' });
   }
 });
 
