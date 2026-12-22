@@ -1,23 +1,34 @@
 .customizations-form {
-  --bg-card: #ffffff;
-  --bg-subtle: #f8fafc;
-  --border: #e2e8f0;
-  --text-main: #0f172a;
-  --text-muted: #475569;
-  --accent: #0f172a;
-  --accent-hover: #1e293b;
-  --danger: #b91c1c;
-  --danger-bg: #fef2f2;
-  --success: #15803d;
-  --success-bg: #f0fdf4;
-  --info: #0369a1;
-  --info-bg: #f0f9ff;
+  --bg-card: var(--color-bg, #F8FAFC);
+  --bg-subtle: var(--color-bg-soft, #F1F5F9);
+  --border: var(--color-line, #CBD5E1);
+  --border-strong: var(--color-line-strong, #94A3B8);
+  --text-main: var(--color-ink, #0F172A);
+  --text-muted: var(--color-muted, #475569);
+  --accent: var(--color-accent, #2563EB);
+  --accent-hover: var(--color-accent-hover, #1D4ED8);
+  --accent-ring: var(--color-accent-ring, rgba(37, 99, 235, 0.28));
+  --danger: var(--color-danger, #DC2626);
+  --danger-bg: #FEF2F2;
+  --danger-border: #FECACA;
+  --success: var(--color-success, #16A34A);
+  --success-bg: var(--color-success-bg, #F0FDF4);
+  --success-border: var(--color-success-border, #86EFAC);
+  --info: var(--color-accent-deep, #1E3A8A);
+  --info-bg: var(--color-accent-soft, #DBEAFE);
+  --info-border: #93C5FD;
+  --radius-card: var(--radius-lg, 0.75rem);
+  --radius-control: var(--radius-md, 0.5rem);
+  --shadow-card: var(--shadow-sm, 0 1px 2px rgba(9, 13, 22, 0.06));
+  --shadow-sticky: var(--shadow, 0 4px 12px rgba(9, 13, 22, 0.08));
+  --shadow-cta: var(--shadow-accent, 0 6px 16px rgba(37, 99, 235, 0.22));
+  --ease: var(--transition, 0.2s ease);
 
   max-width: 960px;
   margin: 0 auto;
   padding: 1.5rem;
   color: var(--text-main);
-  font-family: inherit;
+  font-family: var(--font-body, inherit);
 }
 
 .customizations-header {
@@ -33,14 +44,17 @@
   margin-bottom: 1.25rem;
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 10px;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-sticky);
 }
 
 .customizations-header h2 {
   margin: 0;
-  font-size: 1.35rem;
+  font-family: var(--font-display, var(--font-body, inherit));
+  font-size: 1.5rem;
   font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text-main);
 }
 
 .customizations-actions {
@@ -53,27 +67,30 @@
   padding: 0.55rem 1rem;
   font-size: 0.9rem;
   font-weight: 600;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   border: 1px solid var(--border);
-  background: var(--bg-card);
+  background: var(--bg-subtle);
   color: var(--text-main);
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+  transition: background-color var(--ease), border-color var(--ease),
+              box-shadow var(--ease), opacity var(--ease);
 }
 
 .customizations-form button:hover:not(:disabled) {
-  background: var(--bg-subtle);
-  border-color: #cbd5e1;
+  background: var(--color-bg-muted, #E2E8F0);
+  border-color: var(--border-strong);
 }
 
 .customizations-form button[type='submit'] {
   background: var(--accent);
   border-color: var(--accent);
-  color: #ffffff;
+  color: #FFFFFF;
+  box-shadow: var(--shadow-cta);
 }
 
 .customizations-form button[type='submit']:hover:not(:disabled) {
   background: var(--accent-hover);
+  border-color: var(--accent-hover);
 }
 
 .customizations-form button:disabled {
@@ -84,7 +101,7 @@
 .status-banner {
   padding: 0.8rem 1rem;
   margin-bottom: 1.25rem;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   border: 1px solid transparent;
   font-size: 0.92rem;
   font-weight: 500;
@@ -93,19 +110,19 @@
 .status-success {
   color: var(--success);
   background: var(--success-bg);
-  border-color: #bbf7d0;
+  border-color: var(--success-border);
 }
 
 .status-error {
   color: var(--danger);
   background: var(--danger-bg);
-  border-color: #fecaca;
+  border-color: var(--danger-border);
 }
 
 .status-info {
   color: var(--info);
   background: var(--info-bg);
-  border-color: #bae6fd;
+  border-color: var(--info-border);
 }
 
 .customizations-form fieldset {
@@ -116,7 +133,8 @@
   margin-bottom: 1.5rem;
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
 }
 
 .customizations-form fieldset:disabled {
@@ -127,7 +145,7 @@
   padding: 0 0.5rem;
   font-size: 0.95rem;
   font-weight: 700;
-  color: var(--text-main);
+  color: var(--color-ink, var(--text-main));
 }
 
 .customizations-form label {
@@ -149,8 +167,8 @@
   color: var(--text-main);
   background: var(--bg-subtle);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  border-radius: var(--radius-control);
+  transition: border-color var(--ease), background-color var(--ease), box-shadow var(--ease);
 }
 
 .customizations-form input:focus,
@@ -158,6 +176,7 @@
   outline: none;
   background: var(--bg-card);
   border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ring);
 }
 
 .customizations-form textarea {
@@ -186,7 +205,7 @@
   padding: 0.65rem;
   background: var(--bg-subtle);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-control);
 }
 
 @media (max-width: 768px) {
