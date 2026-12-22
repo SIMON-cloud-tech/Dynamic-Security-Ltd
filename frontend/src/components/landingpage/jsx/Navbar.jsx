@@ -3,39 +3,43 @@ import { Link, NavLink } from 'react-router-dom';
 import {
   FiShoppingCart, FiMenu, FiX, FiUser, FiPhone, FiMail, FiChevronDown,
 } from 'react-icons/fi';
+import { useCustomization, DEFAULT_CUSTOMIZATION } from '../../../context/CustomizationContext';
 import Cart from './Cart';
 import '../css/Navbar.css';
-import LogoImage from '/logo.jpeg';
-
-const PHONE_DISPLAY = '0789 679 161';
-const PHONE_HREF = 'tel:+254789679161';
-const EMAIL = 'support.dripmtaani@gmail.com';
-
-const MENU_ITEMS = [
-  { label: 'Home', path: '/' },
-  {
-    label: 'Collections',
-    dropdown: [
-      { label: 'Sneakers', path: '/collections/sneakers' },
-      { label: 'Timberland', path: '/collections/timberland' },
-      { label: 'Office Shoes', path: '/collections/office-shoes' },
-    ],
-  },
-  { label: 'Blogs', path: '/blogs' },
-  { label: 'About', path: '/about' },
-  { label: 'Contact', path: '/contact' },
-];
 
 const navLinkClass = ({ isActive }) => `nav-link${isActive ? ' active' : ''}`;
 const dropdownLinkClass = ({ isActive }) => `dropdown-link${isActive ? ' active' : ''}`;
 const mobileLinkClass = ({ isActive }) => `mobile-nav-link${isActive ? ' active' : ''}`;
 
 const Navbar = ({ cart, setCart, cartCount = 0 }) => {
+  const { config } = useCustomization();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileCollections, setMobileCollections] = useState(false);
   const [openDropdown, setOpenDropdown] = useState(null);
   const [cartOpen, setCartOpen] = useState(false);
   const menuRef = useRef(null);
+
+  const phoneDisplay = config.contact?.phoneDisplay || DEFAULT_CUSTOMIZATION.contact.phoneDisplay;
+  const phoneHref = config.contact?.phoneHref || DEFAULT_CUSTOMIZATION.contact.phoneHref;
+  const email = config.contact?.email || DEFAULT_CUSTOMIZATION.contact.email;
+  const logoUrl = config.brand?.logoUrl || DEFAULT_CUSTOMIZATION.brand.logoUrl;
+  const brandName = config.brand?.name || DEFAULT_CUSTOMIZATION.brand.name;
+
+  const dropdownItems =
+    config.navbar?.dropdownItems?.length
+      ? config.navbar.dropdownItems
+      : DEFAULT_CUSTOMIZATION.navbar.dropdownItems;
+
+  const menuItems = [
+    { label: 'Home', path: '/' },
+    {
+      label: config.navbar?.collectionsLabel || 'Solutions',
+      dropdown: dropdownItems,
+    },
+    { label: 'Blogs', path: '/blogs' },
+    { label: 'About', path: '/about' },
+    { label: 'Contact', path: '/contact' },
+  ];
 
   const closeAll = () => {
     setMobileOpen(false);
@@ -65,14 +69,14 @@ const Navbar = ({ cart, setCart, cartCount = 0 }) => {
         <div className="top-bar">
           <div className="top-bar-container">
             <div className="top-bar-contact">
-              <a href={PHONE_HREF} className="top-bar-link">
+              <a href={phoneHref} className="top-bar-link">
                 <FiPhone size={14} />
-                <span>{PHONE_DISPLAY}</span>
+                <span>{phoneDisplay}</span>
               </a>
               <span className="top-bar-divider" aria-hidden="true">|</span>
-              <a href={`mailto:${EMAIL}`} className="top-bar-link">
+              <a href={`mailto:${email}`} className="top-bar-link">
                 <FiMail size={14} />
-                <span>{EMAIL}</span>
+                <span>{email}</span>
               </a>
             </div>
 
@@ -85,11 +89,11 @@ const Navbar = ({ cart, setCart, cartCount = 0 }) => {
         <nav className="navbar" aria-label="Main">
           <div className="navbar-container">
             <Link to="/" className="navbar-logo" onClick={closeAll}>
-              <img src={LogoImage} alt="Drip Mtaani" className="navbar-logo-img" />
+              <img src={logoUrl} alt={brandName} className="navbar-logo-img" />
             </Link>
 
             <ul className="nav-menu" ref={menuRef}>
-              {MENU_ITEMS.map((item) => {
+              {menuItems.map((item) => {
                 if (!item.dropdown) {
                   return (
                     <li key={item.path} className="nav-item">
@@ -157,7 +161,7 @@ const Navbar = ({ cart, setCart, cartCount = 0 }) => {
 
         <div className={`mobile-menu${mobileOpen ? ' active' : ''}`}>
           <ul className="mobile-nav-menu">
-            {MENU_ITEMS.map((item) => {
+            {menuItems.map((item) => {
               if (!item.dropdown) {
                 return (
                   <li key={item.path} className="mobile-nav-item">
