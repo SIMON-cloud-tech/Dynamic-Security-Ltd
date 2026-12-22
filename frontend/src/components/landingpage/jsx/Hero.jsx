@@ -1,16 +1,15 @@
 import { memo, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useCustomization, DEFAULT_CUSTOMIZATION } from '../../../context/CustomizationContext';
 import '../css/Hero.css';
 
-// ── Constants ──
-const VIDEO_SRC = '/shoe.mp4';            // put your video in the public folder
-const SHOP_PATH = '/collections/sneakers'; // where "Shop Now" goes
-
 const Hero = () => {
+  const { config } = useCustomization();
   const navigate = useNavigate();
   const videoRef = useRef(null);
 
-  // Play only while the hero is on screen, and not at all if the visitor prefers reduced motion
+  const hero = config.hero || DEFAULT_CUSTOMIZATION.hero;
+
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
@@ -23,7 +22,7 @@ const Hero = () => {
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          video.muted = true; // some browsers ignore the attribute for autoplay
+          video.muted = true;
           video.play().catch(() => {});
         } else {
           video.pause();
@@ -34,15 +33,14 @@ const Hero = () => {
 
     observer.observe(video);
     return () => observer.disconnect();
-  }, []);
+  }, [hero.videoUrl]);
 
   return (
     <section className="hero">
-      {/* ── Background video ── */}
       <video
         ref={videoRef}
         className="hero-video"
-        src={VIDEO_SRC}
+        src={hero.videoUrl}
         autoPlay
         muted
         loop
@@ -51,25 +49,21 @@ const Hero = () => {
         aria-hidden="true"
       />
 
-      {/* ── Darkening + blur, left side only; the right side stays clear ── */}
       <div className="hero-shade" aria-hidden="true" />
       <div className="hero-blur" aria-hidden="true" />
 
-      {/* ── Text, left ── */}
       <div className="hero-content">
         <h1 className="hero-title">
-          Step Into <span className="highlight">Fresh Style</span>
+          {hero.title} {hero.highlightText && <span className="highlight">{hero.highlightText}</span>}
         </h1>
 
-        <p className="hero-subtitle">
-          Hand-picked sneakers and Timberlands, ready for everyday wear.
-        </p>
+        <p className="hero-subtitle">{hero.subtitle}</p>
 
-        <p className="marketing-strip">👟 Sneakers • 🥾 Timberlands • 🛒 Shop Online</p>
+        {hero.marketingStrip && <p className="marketing-strip">{hero.marketingStrip}</p>}
 
         <div className="hero-cta">
-          <button className="btn btn-primary" onClick={() => navigate(SHOP_PATH)}>
-            Shop Now →
+          <button className="btn btn-primary" onClick={() => navigate(hero.ctaPath || '/collections/cctv')}>
+            {hero.ctaLabel || 'Explore Solutions →'}
           </button>
         </div>
       </div>
