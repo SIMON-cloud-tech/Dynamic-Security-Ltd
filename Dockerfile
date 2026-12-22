@@ -18,17 +18,16 @@ COPY frontend/ ./frontend/
 WORKDIR /app/frontend
 RUN npm install && npm run build
 
-# ── Move built frontend to backend's static folder ──
+# ── Move built frontend to backend's public & dist-server folders ──
 WORKDIR /app
-RUN mkdir -p ./backend/public ./backend/dist/server \
+RUN rm -rf ./backend/public ./backend/dist-server \
+ && mkdir -p ./backend/public ./backend/dist-server \
  && cp -r ./frontend/dist/client/* ./backend/public/ \
- && cp -r ./frontend/dist/server/* ./backend/dist/server/
- 
+ && cp -r ./frontend/dist/server/* ./backend/dist-server/
+
 # ── Expose port ──
 EXPOSE 5000
 
-#copy backend/data
-COPY backend/data/ ./backend/data/
 # ── Start backend ──
 WORKDIR /app/backend
 CMD ["node", "server.js"]
