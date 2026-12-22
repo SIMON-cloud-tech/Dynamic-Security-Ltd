@@ -19,5 +19,8 @@ export default defineConfig({
         ? 'https://energen-6t0a.onrender.com'
         : 'http://localhost:5000'
     ),
-  }
+  },
+  ssr: {
+    noExternal: true,
+  },
 });
