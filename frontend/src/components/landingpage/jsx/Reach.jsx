@@ -1,31 +1,33 @@
 import { useState } from 'react';
 import { FaPhone, FaEnvelope, FaMapMarkerAlt } from 'react-icons/fa';
+import { useCustomization, DEFAULT_CUSTOMIZATION } from '../../../context/CustomizationContext';
 import '../css/Contact.css';
 
-const WA_NUMBER = import.meta.env.VITE_WHATSAPP_NUMBER || '254789679161';
-
 const Contact = () => {
+  const { config } = useCustomization();
   const [form, setForm] = useState({ name: '', phone: '', email: '', message: '' });
   const [submitted, setSubmitted] = useState(false);
 
+  const contact = config.contact || DEFAULT_CUSTOMIZATION.contact;
+  const page = config.contactPage || DEFAULT_CUSTOMIZATION.contactPage;
+  const waNumber = contact.whatsappNumber || DEFAULT_CUSTOMIZATION.contact.whatsappNumber;
+
   const details = [
-    { icon: <FaMapMarkerAlt />, label: 'Location',        value: 'Nairobi, Kenya' },
-    { icon: <FaPhone />,        label: 'Phone / WhatsApp', value: '+254 789 679 161', href: 'tel:+254789679161' },
-    { icon: <FaEnvelope />,     label: 'Email',           value: 'support.dripmtaani@gmail.com', href: 'mailto:support.dripmtaani@gmail.com' },
+    { icon: <FaMapMarkerAlt />, label: 'Location', value: contact.location },
+    { icon: <FaPhone />, label: 'Phone / WhatsApp', value: contact.phoneDisplay, href: contact.phoneHref },
+    { icon: <FaEnvelope />, label: 'Email', value: contact.email, href: `mailto:${contact.email}` },
   ];
 
-  const hours = [
-    { day: 'Monday – Friday', time: '8:00 AM – 6:00 PM' },
-    { day: 'Saturday',        time: '9:00 AM – 4:00 PM' },
-    { day: 'Sunday',          time: 'Closed' },
-  ];
+  const hours = contact.workingHours?.length
+    ? contact.workingHours
+    : DEFAULT_CUSTOMIZATION.contact.workingHours;
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const text = `Hi Drip Mtaani Team 👋\n\nI'm interested in a pair of shoes.\n\n• Name: ${form.name}\n• Phone: ${form.phone}\n• Email: ${form.email || 'N/A'}\n\nMy enquiry:\n${form.message}\n\nPlease advise on availability, sizes, and delivery timeline.\n\nLooking forward to your reply 👟`;
-    window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`, '_blank');
+    const text = `${page.whatsappIntro}\n\n• Name: ${form.name}\n• Phone: ${form.phone}\n• Email: ${form.email || 'N/A'}\n\nEnquiry:\n${form.message}`;
+    window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(text)}`, '_blank');
     setSubmitted(true);
     setForm({ name: '', phone: '', email: '', message: '' });
     setTimeout(() => setSubmitted(false), 3000);
@@ -34,10 +36,8 @@ const Contact = () => {
   return (
     <section className="contact-section">
       <div className="contact-header">
-        <h2 className="contact-title">Get in Touch</h2>
-        <p className="contact-subtitle">
-          Got a question about a pair? Need help finding your size? Reach out — we respond fast, and we deliver same-day across Nairobi.
-        </p>
+        <h2 className="contact-title">{page.title}</h2>
+        <p className="contact-subtitle">{page.subtitle}</p>
       </div>
 
       <div className="contact-body">
@@ -59,21 +59,21 @@ const Contact = () => {
           </div>
 
           <div className="delivery-areas">
-            <h4>Delivery Areas</h4>
-            <p>Same-day delivery across Nairobi. Countrywide delivery available — charges vary by location.</p>
+            <h4>Service Coverage</h4>
+            <p>{contact.serviceAreaNote}</p>
           </div>
         </div>
 
         <div className="contact-right">
           <h3>Send Us a Message</h3>
-          {submitted && <p className="success">✓ WhatsApp opened — we'll get back to you shortly 👟</p>}
+          {submitted && <p className="success">WhatsApp opened — our team will get back to you shortly.</p>}
 
           <form onSubmit={handleSubmit} className="contact-form">
             <input name="name" placeholder="Your Name" value={form.name} onChange={handleChange} required />
             <input name="phone" type="tel" placeholder="Phone Number" value={form.phone} onChange={handleChange} required />
             <input name="email" type="email" placeholder="Email Address (optional)" value={form.email} onChange={handleChange} />
-            <textarea name="message" placeholder="Which shoe are you looking for? Include size and colour if you can." value={form.message} onChange={handleChange} required />
-            <button type="submit">Send on WhatsApp 👟</button>
+            <textarea name="message" placeholder={page.messagePlaceholder} value={form.message} onChange={handleChange} required />
+            <button type="submit">{page.formButtonLabel}</button>
           </form>
         </div>
       </div>
