@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
+import { CustomizationProvider } from './context/CustomizationContext';
 import Loader from './components/landingpage/jsx/Loader.jsx';
 // Layouts
 import PublicLayout from './layouts/PublicLayout.jsx';
@@ -51,51 +52,52 @@ function App() {
   const isAuthenticated = !!user;
 
   return (
-    <Routes>
-      {/* ===== PUBLIC ROUTES (with Navbar + Footer) ===== */}
-      <Route element={<PublicLayout />}>
-        <Route path="/" element={<Home />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/products" element={<Products />} />
-        <Route path="/contact" element={<Contact />} />
-       <Route path="/collections/:category" element={<CategoryPage />} />
-       <Route path="/product/:id" element={<ProductDetail />} />
-        <Route path="/blogs" element={<BlogSection />} />
-        <Route path="/products" element={<Products />} />
-        <Route path="/checkout" element={<Checkout />} />
-        <Route path="/testimonials" element={<Testimonials />} />
-        <Route path="/blogs/:id" element={<BlogDetail />} />
-      </Route>
+    <CustomizationProvider>
+      <Routes>
+        {/* ===== PUBLIC ROUTES (with Navbar + Footer) ===== */}
+        <Route element={<PublicLayout />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/products" element={<Products />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/collections/:category" element={<CategoryPage />} />
+          <Route path="/product/:id" element={<ProductDetail />} />
+          <Route path="/blogs" element={<BlogSection />} />
+          <Route path="/checkout" element={<Checkout />} />
+          <Route path="/testimonials" element={<Testimonials />} />
+          <Route path="/blogs/:id" element={<BlogDetail />} />
+        </Route>
 
-      {/* ===== HIDDEN ADMIN LOGIN ===== */}
-      <Route
-        path="/admin"
-        element={
-          isAuthenticated ? (
-            <Navigate to="/dashboard" replace />
-          ) : (
-            <Auth setUser={setUser} />
-          )
-        }
-      />
+        {/* ===== HIDDEN ADMIN LOGIN ===== */}
+        <Route
+          path="/admin"
+          element={
+            isAuthenticated ? (
+              <Navigate to="/dashboard" replace />
+            ) : (
+              <Auth setUser={setUser} />
+            )
+          }
+        />
 
-      {/* ===== PASSWORD RESET ===== */}
-      <Route path="/reset" element={<Reset />} />
+        {/* ===== PASSWORD RESET ===== */}
+        <Route path="/reset" element={<Reset />} />
 
-      {/* ===== PROTECTED DASHBOARD ===== */}
-      <Route
-        path="/dashboard/*"
-        element={
-          isAuthenticated ? (
-            <Dashboard setUser={setUser} />
-          ) : (
-            <Navigate to="/admin" replace />
-          )
-        }
-      />
+        {/* ===== PROTECTED DASHBOARD ===== */}
+        <Route
+          path="/dashboard/*"
+          element={
+            isAuthenticated ? (
+              <Dashboard setUser={setUser} />
+            ) : (
+              <Navigate to="/admin" replace />
+            )
+          }
+        />
 
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </CustomizationProvider>
   );
 }
 
