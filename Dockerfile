@@ -20,9 +20,10 @@ RUN npm install && npm run build
 
 # ── Move built frontend to backend's static folder ──
 WORKDIR /app
-RUN mkdir -p ./backend/public
-RUN cp -r ./frontend/dist/* ./backend/public/
-
+RUN mkdir -p ./backend/public ./backend/dist/server \
+ && cp -r ./frontend/dist/client/* ./backend/public/ \
+ && cp -r ./frontend/dist/server/* ./backend/dist/server/
+ 
 # ── Expose port ──
 EXPOSE 5000
 
